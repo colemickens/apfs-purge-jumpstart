@@ -1,0 +1,14 @@
+[package]
+name = "apfs-purge-jumpstart"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[features]
+# Interruption tests only. Never enable for real use.
+failpoints = []
+
+[profile.release]
+overflow-checks = true
+strip = true

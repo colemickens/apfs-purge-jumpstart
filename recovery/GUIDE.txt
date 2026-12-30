@@ -1,0 +1,62 @@
+IN RECOVERY, WITHOUT HELP
+
+Read this in Recovery:
+  cat "@DIR@/GUIDE.txt"
+
+1. DRY RUN (1-2 min). Type DRYRUN when asked.
+  "@DIR@/dry-run.sh"
+  Go on only if it ends with DRY RUN PASSED. Otherwise restart into macOS.
+  If it asks for POWER or AWAKE, stop and restart into macOS too.
+
+2. REMOVAL (about 3-6 min). Type REMOVE when asked.
+  "@DIR@/remove.sh"
+  Quiet stretches of a minute or more are normal. Do not touch it.
+
+WHAT IT SAYS AT THE END
+  REMOVAL COMPLETE       Restart into macOS and resize from there.
+  NOT REMOVED            Nothing changed. Restart into macOS.
+  This run changed nothing   Same: restart into macOS.
+  Type RESUME            Type RESUME.
+  NOT FINISHED           Go to A.
+
+A. NOT FINISHED
+  Run this, and type RESUME if asked:
+  "@DIR@/remove.sh" resume
+  If it ends with NOT FINISHED again, go to B.
+
+B. RESUME FAILED TOO
+  Find the line "Container diskX on diskNsM" in the output. This only
+  checks, it changes nothing (put those numbers in place of N and M):
+  /sbin/fsck_apfs -n /dev/rdiskNsM
+  - Every volume and the container "appears to be OK", and the only warnings
+    say "overallocation": some space is still marked used, nothing is damaged.
+    Restart into macOS.
+  - Any other warning or error, or a volume was skipped: do not start macOS and
+    do not run a repair. Get help with section D.
+
+C. NO NEW OUTPUT FOR 15 MINUTES
+  Leave that window alone. Open a second one (Shell menu > New Window), run this
+  twice, a minute apart:
+  ps -axo pid,time,command | grep fsck_apfs
+  - TIME goes up: it is working. Keep waiting.
+  - TIME does not move for 30 more minutes, or fsck_apfs is not listed and
+    nothing else happens: last resort, hold the power button to shut down, start
+    Recovery again (never macOS), then go to A.
+
+D. ASKING FOR HELP
+  From a phone, send photos of the screen and this to someone who knows APFS,
+  or to an AI assistant:
+  "I'm in macOS Recovery on an Apple silicon Mac. A tool cleared the APFS
+  nx_efi_jumpstart pointer in the latest checkpoint superblock, then block zero,
+  then ran fsck_apfs -y to free the blocks of the old EFI driver. It stopped
+  partway. The original blocks are saved in a remove-*.backup file, but must
+  not be written back. Help me work out if it is safe to start macOS. Do not
+  suggest a repair or erase before reading the fsck_apfs -n output."
+  Logs: ls "@DIR@/"
+
+E. MACOS DOES NOT START AFTERWARDS
+  Go back to Recovery. Do not erase yet. Run the check in B, then use D.
+
+F. WHEN EVERYTHING WORKS
+  If setup.sh said it saved a passphrase, delete the folder it named:
+  sudo rm -r /private/var/root/.apfs-purge-jumpstart
