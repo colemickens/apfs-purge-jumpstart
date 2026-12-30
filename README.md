@@ -181,3 +181,7 @@ If the container has other encrypted volumes, such as a Nix Store, setup looks f
 The automated tests use synthetic metadata and require no physical disk. A separate test with the arm64 Nix package used a 536,829,952-byte detached APFS store, an inert 744,568-byte synthetic PE payload, and Apple's fsck_apfs. The dry run and wrong-hash rejection preserved the file byte-for-byte. Removal reclaimed the header and 182 payload blocks, and a subsequent verification passed. The earlier full-size rehearsal used separate prototype code.
 
 Format references include the [Apple File System Reference](https://developer.apple.com/support/downloads/Apple-File-System-Reference.pdf) and [OpenCore's APFS driver version record](https://github.com/acidanthera/OpenCorePkg/blob/master/Include/Apple/IndustryStandard/Apfs.h).
+
+## License
+
+[MIT](LICENSE)
