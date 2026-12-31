@@ -174,6 +174,12 @@ If the container has other encrypted volumes, such as a Nix Store, setup looks f
 
 `recovery/remove.sh` runs the whole removal (checks, typed confirmation, backup, removal, and an offer to resume if it stops). `recovery/remove.sh resume` continues one later. Both write a log beside the script. Logs contain volume UUIDs.
 
+## After the shrink: moving Linux into the free space
+
+Shrinking macOS leaves the free space between macOS and any Linux partitions behind it, where Linux can't simply grow into it. [`aurora-move/`](aurora-move/) is the separate tool that solved this on the Mac above. It moved an Aurora NixOS install's four partitions (Asahi stub, EFI, boot and LUKS root) left and gave root the freed 114 GB, keeping the partition UUIDs and contents. It ran from Recovery, and Linux and macOS both booted afterwards.
+
+**It is not a general tool.** That Mac's disk layout is built in and any other is refused. The published partition UUIDs are placeholders, so it won't run anywhere unchanged. It edits the partition table that macOS also depends on, and moving root has no undo. Treat it as a reference.
+
 ## Validation
 
 `tests/image` holds the disposable-image tests. `fixture.py` embeds an inert fake driver in a detached raw store. `interrupt.py` stops removal after each write using a binary built with `--features failpoints`, resumes with the release binary, and requires a result identical to an uninterrupted run. The `failpoints` feature is for tests only.

@@ -1,0 +1,76 @@
+MOVING AURORA'S ROOT, IN RECOVERY, WITHOUT HELP
+(Stub, EFI and boot are already moved. This replaces the earlier guide.)
+
+BEFORE (in macOS)
+  - Aurora's files are backed up to another disk.
+  - Aurora was shut down normally. Do not start it again, not in the VM either.
+  - Dry run:
+      sudo "/Volumes/Aurora NixOS - Data/aurora-move/aurora-move" root
+    Go on only if it shows all three:
+      Partitions: Front
+      LUKS: grows with its partition
+      DRY RUN PASSED
+  - System Settings > General > Startup Disk: Macintosh HD.
+  - Battery charged, charger connected.
+
+1. OPEN RECOVERY
+  Shut down. Hold the power button until the startup options appear.
+  Options > Continue, then Utilities > Terminal.
+
+2. COPY THE TOOL (it cannot run from the volume; do this every time)
+  rm -rf /tmp/aurora-move
+  diskutil mount "Aurora NixOS - Data"
+  cp -R "/Volumes/Aurora NixOS - Data/aurora-move" /tmp/
+  cd /tmp/aurora-move
+  A mount error is fine if the cp works.
+
+3. MOVE ROOT. THERE IS NO UNDO. Type ROOT when asked.
+  ./aurora-move root --write
+  Probably 5 to 10 minutes; 20 is no reason to worry. Six stages, each
+  counting up to 100%. From "Copying part B" on, it must be finished before
+  Aurora can start.
+  It worked if it shows "Partitions: Final" and "DONE. Restart now."
+
+4. START AURORA
+  Shut down, hold the power button, choose Aurora. Then:
+  lsblk -o NAME,START,SIZE,MOUNTPOINTS /dev/nvme0n1
+    nvme0n1p6: START 1383180288, SIZE about 267.3G
+    root:      about 267.3G. If it still says 160.8G, first run:
+               sudo cryptsetup resize root
+  sudo btrfs filesystem resize max /
+  sudo btrfs filesystem usage /
+  sudo btrfs scrub start -B /        (optional: checks all data)
+  If a script on macOS runs Aurora as a VM, update root's size in it before
+  using it again: 286998085632 bytes.
+
+A. IT SAYS STOPPED. Read the last lines:
+  - "safe to restart": everything works where it is. Restart or try again.
+  - "Do NOT restart yet": run the same command again. It continues.
+  - "GET HELP": do not run it again. Go to D.
+  - None of these: this run changed nothing. If an earlier run was
+    interrupted, root may still be half moved. Go to B.
+
+B. IT WAS INTERRUPTED (power, crash, closed window)
+  Do NOT start Aurora, not in the VM either. macOS is fine.
+  Do 1 and 2 again, then:
+  ./aurora-move status
+  - "PARTLY MOVED", or "copied, table not switched", or "table copies differ":
+      ./aurora-move root --write
+  - "Partitions: Front" and nothing else: nothing was overwritten yet.
+      ./aurora-move root --write
+  - "Partitions: Final" and nothing else: it is finished. Go to 4.
+
+C. IT CANNOT OPEN THE DISK, CANNOT UNMOUNT, OR SEEMS STUCK
+  Cannot open or unmount: nothing was changed by this run. Try:
+    cd /tmp/aurora-move
+    diskutil unmountDisk disk0
+  and run it again. Still refused: check the startup disk in macOS, start over.
+  Nothing new on the screen for 10 minutes: do not force a shutdown. Go to D.
+
+D. ASKING FOR HELP
+  Send photos of the screen and of ./aurora-move status. Do not delete, repair
+  or resize any partition, and do not start Aurora.
+
+E. AURORA DOES NOT START AFTER "DONE"
+  Do not reinstall or repair anything. macOS still works. Take a photo of
+  where it stops, start macOS, and go to D.

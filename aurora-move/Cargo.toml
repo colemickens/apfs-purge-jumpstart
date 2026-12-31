@@ -1,0 +1,16 @@
+[package]
+name = "aurora-move"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[features]
+# A tiny layout for tests on a disk image. Never enable for real use.
+testlayout = []
+
+[profile.release]
+overflow-checks = true
+strip = true
+
+[workspace]
